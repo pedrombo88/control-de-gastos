@@ -94,10 +94,9 @@ final class BudvivaAuth: ObservableObject {
         request.setValue(BudvivaAuthAPI.publicKey,forHTTPHeaderField:"apikey")
         if let bearer { request.setValue("Bearer " + bearer,forHTTPHeaderField:"Authorization") }
         request.httpBody = try JSONSerialization.data(withJSONObject:body)
-        let data:Data
-        let response:URLResponse
+        let payload:(Data,URLResponse)
         do {
-            (data,response) = try await URLSession.shared.data(for:request)
+            payload = try await URLSession.shared.data(for:request)
         } catch let network as URLError {
             if network.code == .notConnectedToInternet {
                 throw AuthFailure.message("No hay conexión a Internet. Comprueba los datos móviles o el wifi.")
@@ -108,6 +107,7 @@ final class BudvivaAuth: ObservableObject {
             }
             throw AuthFailure.message("No se ha podido conectar con el servicio de acceso. Inténtalo de nuevo.")
         }
+        let (data,response)=payload
         guard let http=response as? HTTPURLResponse else { throw AuthFailure.message("No se puede contactar con el servidor de acceso.") }
         let json = (try? JSONSerialization.jsonObject(with:data)) as? [String:Any] ?? [:]
         guard (200...299).contains(http.statusCode) else {
