@@ -67,3 +67,9 @@ Fuente: https://developer.apple.com/help/app-store-connect/manage-compliance-inf
 - Se mantienen también la cámara y el selector de documentos, así como el análisis local con Vision, la revisión de artículos y el guardado del original cuando ocupa hasta 15 MB.
 - Para imágenes superiores a 15 MB se intenta comprimir una copia JPEG antes de importarla; si sigue siendo demasiado grande se informa sin guardar datos.
 - Hay una prueba de interfaz automatizada de presencia de las tres vías de entrada, pero todavía debe comprobarse el selector con fotos reales de iCloud y HEIC en un iPhone físico antes de dar la función por certificada.
+
+## 1.3.3: privacidad pública e incidencia de autenticación
+- Sitio informativo en Vercel separado de la dirección de GitHub Pages: https://budviva-web.vercel.app (desplegado sin conexión Git automática; sincronización de contenidos manual hasta habilitar la integración Vercel–GitHub).
+- Política de privacidad incorporada también en SwiftUI mediante HTML local, accesible desde Ajustes y desde la pantalla de acceso. No depende del servidor para consultarse.
+- Diagnóstico de acceso 01/12/2026: proyecto Supabase bsvtttcuqamjifnpuzlj en estado INACTIVE y solicitud de restore aceptada; monitorizar hasta ACTIVE_HEALTHY. El origen estaba correctamente configurado; no sustituirlo por otro proyecto.
+- Antes de App Store: verificar que el sitio es público sin protección SSO y revisar identidad legal/contacto de privacidad. Para disponibilidad permanente considerar un plan Supabase sin pausa automática por inactividad.

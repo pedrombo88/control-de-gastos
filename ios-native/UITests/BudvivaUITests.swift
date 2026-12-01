@@ -10,6 +10,7 @@ final class BudvivaUITests: XCTestCase {
         XCTAssertTrue(app.textFields["budviva-login-email"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["budviva-send-otp"].exists)
         XCTAssertTrue(app.buttons["budviva-guest-entry"].exists)
+        XCTAssertTrue(app.buttons["budviva-login-privacy"].exists)
         XCTAssertFalse(app.buttons["budviva-tab-Compartidos"].exists)
         let shot = XCTAttachment(screenshot:app.screenshot())
         shot.name="00-Acceso-Budviva"

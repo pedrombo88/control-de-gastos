@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const data=JSON.parse(fs.readFileSync('docs/APP_STORE_FICHA_ES_2026.json','utf8'));
-const site='https://pedrombo88.github.io/control-de-gastos/';
+const site='https://budviva-web.vercel.app/';
 test('La ficha española coincide con la versión nativa SwiftUI',()=>{
   const project=fs.readFileSync('ios-native/project.yml','utf8');
   const match=project.match(/CFBundleShortVersionString:\s*"([^"]+)"/);
@@ -29,9 +29,9 @@ test('Los enlaces de soporte y privacidad son HTTPS y apuntan a las páginas exi
   ];
   for(const [uri,path] of refs){
     const url=new URL(uri);
-    assert.equal(url.origin,'https://pedrombo88.github.io');
+    assert.equal(url.origin,'https://budviva-web.vercel.app');
     assert.equal(url.href,site+path);
-    if(path)assert(fs.existsSync(path),path+' no existe');
+    if(path)assert(fs.existsSync('site/'+path),path+' no existe en el sitio público');
   }
 });
 test('La ficha no promete funciones inexistentes ni almacena accesos a cuentas de prueba',()=>{

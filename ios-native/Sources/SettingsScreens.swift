@@ -6,6 +6,7 @@ struct SettingsScreen: View {
     @EnvironmentObject private var auth: BudvivaAuth
     @State private var confirmLogout = false
     @State private var showAccountDeletion = false
+    @State private var showPrivacyPolicy = false
     @State private var importing = false
     @State private var exporting = false
     @State private var exportFile: BackupFile?
@@ -78,13 +79,16 @@ struct SettingsScreen: View {
             }
 
             Section("Privacidad y soporte") {
-                Link(destination: URL(string:"https://pedrombo88.github.io/control-de-gastos/datos-y-privacidad.html")!) {
+                Link(destination: BudvivaPublicWebsite.dataRights) {
                     Label("Control de mis datos y cuenta",systemImage:"person.crop.circle.badge.checkmark")
                 }
-                Link(destination: URL(string:"https://pedrombo88.github.io/control-de-gastos/privacidad.html")!) {
+                Button {
+                    showPrivacyPolicy=true
+                } label: {
                     Label("Política de privacidad",systemImage:"hand.raised")
                 }
-                Link(destination: URL(string:"https://pedrombo88.github.io/control-de-gastos/soporte.html")!) {
+                .accessibilityIdentifier("budviva-native-privacy")
+                Link(destination: BudvivaPublicWebsite.support) {
                     Label("Ayuda y soporte",systemImage:"questionmark.circle")
                 }
                 Text("Tus datos financieros se guardan en este iPhone. Las imágenes y los extractos se procesan de forma local. No se solicitan claves bancarias.")
@@ -100,7 +104,7 @@ struct SettingsScreen: View {
                 HStack {
                     Text("Versión")
                     Spacer()
-                    Text("1.3.2 · beta iOS").foregroundStyle(.secondary)
+                    Text("1.3.3 · beta iOS").foregroundStyle(.secondary)
                 }
             }
         }
@@ -115,6 +119,9 @@ struct SettingsScreen: View {
         }
         .sheet(isPresented:$showAccountDeletion) {
             NavigationStack { BudvivaDeleteAccountScreen() }
+        }
+        .sheet(isPresented:$showPrivacyPolicy) {
+            NavigationStack { BudvivaPrivacyScreen() }
         }
         .fileImporter(isPresented:$importing,allowedContentTypes:[.json,.data],allowsMultipleSelection:false) {result in
             switch result {

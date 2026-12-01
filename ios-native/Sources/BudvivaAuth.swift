@@ -94,7 +94,20 @@ final class BudvivaAuth: ObservableObject {
         request.setValue(BudvivaAuthAPI.publicKey,forHTTPHeaderField:"apikey")
         if let bearer { request.setValue("Bearer " + bearer,forHTTPHeaderField:"Authorization") }
         request.httpBody = try JSONSerialization.data(withJSONObject:body)
-        let (data,response) = try await URLSession.shared.data(for:request)
+        let data:Data
+        let response:URLResponse
+        do {
+            (data,response) = try await URLSession.shared.data(for:request)
+        } catch let network as URLError {
+            if network.code == .notConnectedToInternet {
+                throw AuthFailure.message("No hay conexión a Internet. Comprueba los datos móviles o el wifi.")
+            }
+            if [.cannotFindHost,.dnsLookupFailed,.cannotConnectToHost,.timedOut,.networkConnectionLost]
+                .contains(network.code) {
+                throw AuthFailure.message("El servidor de acceso de Budviva no está disponible. Comprueba tu conexión e inténtalo de nuevo. Si el problema continúa, el servicio puede estar temporalmente pausado.")
+            }
+            throw AuthFailure.message("No se ha podido conectar con el servicio de acceso. Inténtalo de nuevo.")
+        }
         guard let http=response as? HTTPURLResponse else { throw AuthFailure.message("No se puede contactar con el servidor de acceso.") }
         let json = (try? JSONSerialization.jsonObject(with:data)) as? [String:Any] ?? [:]
         guard (200...299).contains(http.statusCode) else {
@@ -219,6 +232,7 @@ struct BudvivaLoginScreen: View {
     @State private var email = ""
     @State private var code = ""
     @State private var createUser = false
+    @State private var showingPrivacyPolicy = false
 
     var body: some View {
         ScrollView {
@@ -264,6 +278,9 @@ struct BudvivaLoginScreen: View {
                         }
                         .font(.subheadline)
                         .accessibilityIdentifier("budviva-guest-entry")
+                        Button("Política de privacidad") { showingPrivacyPolicy=true }
+                            .font(.footnote)
+                            .accessibilityIdentifier("budviva-login-privacy")
                         Text("Sin cuenta podrás gestionar tus gastos personales en este iPhone. Se guardarán en un espacio local independiente y no estarán disponibles en otros dispositivos.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -310,5 +327,8 @@ struct BudvivaLoginScreen: View {
             .frame(maxWidth:.infinity)
         }
         .background(Color(red:0.95,green:0.97,blue:0.99).ignoresSafeArea())
+        .sheet(isPresented:$showingPrivacyPolicy) {
+            NavigationStack { BudvivaPrivacyScreen() }
+        }
     }
 }
