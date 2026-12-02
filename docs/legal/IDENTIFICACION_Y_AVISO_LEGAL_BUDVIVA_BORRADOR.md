@@ -4,6 +4,7 @@
 **Estado:** PENDIENTE DE VALIDACIÓN POR EL TITULAR Y REVISIÓN JURÍDICA.  
 **Modelo de publicación elegido:** desarrollador persona física / «Individual» en Apple Developer.  
 **Nombre comercial del producto:** Budviva.  
+**Finalidad comercial declarada (2026-12-02):** el titular desea monetizar Budviva; se prepara un modelo freemium con suscripción prémium futura. **No se han activado cobros.**  
 **Sitio público actual:** https://budviva-web.vercel.app/
 
 > ESTE ARCHIVO ES UNA PLANTILLA, NO UN AVISO LEGAL FINAL. No contiene datos reales del titular y no debe usarse para afirmar conformidad legal. El repositorio es visible en Internet: NO introducir DNI/NIF, domicilio residencial, número de teléfono personal ni documentación de verificación sin analizar previamente la exposición pública. No crear un enlace público a un aviso incompleto como solución definitiva.
@@ -18,9 +19,9 @@
 | Correo de privacidad y soporte | Debe funcionar y recibir solicitudes reales de usuarios | Verificar servicio de correo y pruebas de recepción/respuesta |
 | Teléfono para DSA UE | Público en la ficha App Store si se declara comerciante | Seleccionar teléfono válido y realizar la verificación de Apple |
 | Dirección o apartado postal Apple DSA | Público en App Store si comerciante individual | Apple admite P.O. Box verificable; confirmar separadamente si sirve para la LSSI española |
-| Situación de comerciante DSA | Declaración independiente del tipo de cuenta Apple «Individual» | Evaluar intención comercial, monetización y explotación profesional |
+| Situación de comerciante DSA | Declaración independiente del tipo de cuenta Apple «Individual» | **Monetización prevista: condición de comerciante probable.** Realizar autoevaluación documentada antes del envío a App Store Connect. |
 | Registro público / autorización / profesión regulada | Solo si resulta aplicable | Evaluar; no afirmar «No aplica» sin comprobar |
-| Condiciones de precio | Si el servicio se anuncia u ofrece por precio | Decidir si se lanza gratis o con monetización |
+| Condiciones de precio | Aplicarán si el servicio ofrece suscripciones o compras integradas | **Decisión: monetizar.** Precios provisionales de estudio: 2,99 €/mes o 24,99 €/año; no comercializables hasta implementar StoreKit, condiciones, impuestos y pruebas. |
 | Proveedores/encargados y transferencias | Política RGPD y contratos de encargado | Supabase, correo transaccional, hosting; verificar servicios reales, países, plazos y bases jurídicas |
 
 ### Contacto publicado en la beta
@@ -50,7 +51,7 @@ En la política y el soporte actuales aparece **soporte@budviva.com**. **No se h
 
 **5. Privacidad.** El tratamiento de datos personales se describe en la Política de privacidad, con información sobre responsable, finalidades, bases jurídicas, destinatarios, conservación, transferencias y derechos. Se puede consultar desde la app y desde la web pública.
 
-**6. Precios y contratación.** [ESTABLECER ANTES DE LA VENTA O SUSCRIPCIÓN; NO ANUNCIAR FUNCIONES DE PAGO INEXISTENTES].
+**6. Precios y contratación.** Se estudia un modelo freemium con una eventual suscripción de renovación automática «Budviva Premium». Antes de comercializarla será necesario informar del precio final y su periodicidad, funciones incluidas, procedimiento de compra, gestión y cancelación, y garantizar los derechos legales de los consumidores. [REVISAR Y APROBAR ANTES DE PUBLICAR; NO ANUNCIAR SUSCRIPCIONES QUE NO SE PUEDAN CONTRATAR].
 
 **7. Legislación aplicable.** Se aplicará la normativa que corresponda sin perjuicio de las normas imperativas de protección del consumidor ni de los derechos reconocidos por la legislación de su residencia.
 
@@ -89,3 +90,9 @@ Publicar en una cuenta **Individual** no equivale automáticamente a «no comerc
 - RGPD, art. 13: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679
 - AEPD, información por capas: https://www.aepd.es/derechos-y-deberes/conoce-tus-derechos/derecho-de-informacion
 - Apple, DSA y comerciante individual: https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements
+
+### Decisión comercial 2 de diciembre de 2026
+
+El titular quiere obtener ingresos con Budviva. Dada la finalidad lucrativa proyectada, debe prepararse la declaración de comerciante bajo la DSA de la UE, sin asumir que una cuenta Apple Developer «Individual» equivale a «no comerciante». Apple prevé mostrar dirección/apartado postal, teléfono y correo electrónico para comerciantes individuales y requiere su verificación. Esto es **independiente** de las exigencias de información de la LSSI española. Para suscripciones iOS se propone usar StoreKit y App Store Connect, con evaluación de inscripción al App Store Small Business Program. Revisar alta censal y posible alta en RETA antes de iniciar cobros regulares.
+
+La propuesta de funciones y precios se documenta en `docs/comercial/MONETIZACION_BUDVIVA_PROPUESTA.md`. Ningún precio ni característica Premium debe figurar en la web como disponible hasta su implementación y aprobación. Ningún dato legal personal se ha publicado con este cambio.
