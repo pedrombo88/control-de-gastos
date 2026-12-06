@@ -26,7 +26,7 @@
 
 ### Contacto publicado en la beta
 
-En la política y el soporte actuales aparece **soporte@budviva.com**. **No se ha verificado que el dominio pertenezca al titular, que este buzón exista o que reciba correo.** Antes de la publicación debe probarse con mensaje y respuesta. No declarar que ese canal funciona sin evidencia.
+En la política y el soporte aparece **soporte@budviva.com**. El expediente `docs/CONFIGURAR_SOPORTE_PRIVADO.md` documenta que el titular confirmó la recepción del alias mediante Cloudflare Email Routing el 7 de noviembre de 2026 y que un código OTP siguió llegando tras los cambios de DNS. **No se ha confirmado aún una respuesta saliente como @budviva.com ni una auditoría DNS independiente**. Se mantiene la revisión de estos puntos antes de comercializar. No publicar el buzón privado de destino del reenvío.
 
 ## 2. Texto base para el AVISO LEGAL (NO PUBLICAR CON LOS MARCADORES)
 
