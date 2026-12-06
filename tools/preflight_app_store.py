@@ -48,6 +48,14 @@ def run():
     check("Fotos reales para la ficha App Store",any((ROOT/"release"/"screenshots").glob("*.png")) if (ROOT/"release"/"screenshots").exists() else False)
     check("Ficha de publicación confirmada, no borrador",meta.get("availability")=="READY_TO_SUBMIT")
     check("Enlace a soporte válido", (ROOT/"soporte.html").exists())
+    site_support = read("site/soporte.html")
+    public_contact = read("site/support-contact.js") if (ROOT/"site"/"support-contact.js").exists() else ""
+    check("Contacto del sitio público incluido y conectado",
+          'src="./support-contact.js"' in site_support and
+          'soporte@budviva.com' in public_contact and
+          'private-support-link' in site_support and
+          'registro público de incidencias de GitHub' not in site_support)
+    check("Identidad del responsable, domicilio y respuesta comercial verificados",False)
     check("Precio, fiscalidad, privacidad y revisión Apple validados",False)
     check("Cuenta Apple Developer activa y distribución firmada con TestFlight",False)
     print(f"Budviva iOS {v or 'desconocida'} · {b or 'Bundle ID no definido'}")
