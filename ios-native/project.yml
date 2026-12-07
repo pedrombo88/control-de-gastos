@@ -1,6 +1,6 @@
 name: Budviva
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.budviva
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -17,7 +17,7 @@ targets:
       - path: Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.budviva
+        PRODUCT_BUNDLE_IDENTIFIER: com.budviva.app
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO
@@ -41,7 +41,7 @@ targets:
       - target: Budviva
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.budviva.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.budviva.app.tests
         GENERATE_INFOPLIST_FILE: YES
   BudvivaUITests:
     type: bundle.ui-testing
@@ -52,7 +52,7 @@ targets:
       - target: Budviva
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.budviva.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.budviva.app.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   Budviva:
