@@ -4,11 +4,13 @@ import SwiftUI
 struct BudvivaApp: App {
     @StateObject private var store = FinanceStore()
     @StateObject private var auth = BudvivaAuth()
+    @StateObject private var premium = BudvivaPremiumStore()
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(store)
                 .environmentObject(auth)
+                .environmentObject(premium)
                 .preferredColorScheme(["noche","arena"].contains(store.theme) ? .dark : .light)
         }
     }
