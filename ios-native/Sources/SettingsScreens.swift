@@ -69,6 +69,15 @@ struct SettingsScreen: View {
                 }
             }
 
+            Section("Budviva Premium") {
+                NavigationLink {
+                    BudvivaPremiumScreen()
+                } label: {
+                    Label("Planes, ventajas y suscripción", systemImage:"crown.fill")
+                }
+                .accessibilityIdentifier("budviva-premium")
+            }
+
             Section("Apariencia") {
                 Picker("Tema",selection:Binding(get:{store.theme},set:{store.setTheme($0)})) {
                     Text("Azul polar").tag("oceano")
