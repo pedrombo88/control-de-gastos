@@ -59,7 +59,8 @@ struct BudvivaPremiumScreen: View {
                         Text("Añade movimientos para obtener estadísticas históricas.")
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(historicalMonths,id:\.key) { month in
+                        ForEach(historicalMonths.indices,id:\.self) { i in
+                            let month = historicalMonths[i]
                             VStack(alignment:.leading,spacing:5) {
                                 Text(month.key).font(.headline)
                                 HStack {
@@ -79,7 +80,8 @@ struct BudvivaPremiumScreen: View {
                         Text("Aún no tienes gastos registrados.")
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(totalCategories,id:\.name) { row in
+                        ForEach(totalCategories.indices,id:\.self) { i in
+                            let row = totalCategories[i]
                             HStack {
                                 Text(row.name)
                                 Spacer()
