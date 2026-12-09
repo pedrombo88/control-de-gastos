@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import StoreKit
 
 /// Verificación local de compras de App Store. Nunca se concede Premium por un
