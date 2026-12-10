@@ -57,8 +57,12 @@ enum NativeReceiptParser {
     }
 
     private static func isAdministrativeLine(_ raw: String) -> Bool {
-        let text = normalizedLabel(raw)
-        if text.isEmpty { return true }
+        // Los tickets pueden anteponer símbolos (€*) a TOTAL, TARJETA, etc.
+        // La cadena vacía nunca es una línea administrativa: los precios OCR
+        // sueltos tienen un prefijo vacío y necesitan conservar pendingName.
+        let text = normalizedLabel(raw).replacingOccurrences(
+            of: #"^[^A-Z0-9]+"#, with:"", options:.regularExpression)
+        if text.isEmpty { return false }
         let administrative = [
             "FACTURA", "TICKET", "NUM. TOTAL", "NUM TOTAL", "ART. VENDIDOS",
             "TARJETA", "CAMBIO", "EFECTIVO", "SUBTOTAL", "TOTAL",
@@ -119,7 +123,7 @@ enum NativeReceiptParser {
                     continue
                 }
 
-                if isAdministrativeLine(candidate) {
+                if !candidate.isEmpty && isAdministrativeLine(candidate) {
                     pendingName=nil
                     continue
                 }
