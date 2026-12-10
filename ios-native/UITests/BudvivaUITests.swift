@@ -35,8 +35,10 @@ final class BudvivaUITests: XCTestCase {
     @MainActor
     func testReceiptGalleryPickerIsAvailableAlongsideCameraAndFiles() throws {
         let app=XCUIApplication()
-        app.launchArguments += ["--budviva-ui-test-session"]
         app.launch()
+        let guest = app.buttons["budviva-guest-entry"]
+        XCTAssertTrue(guest.waitForExistence(timeout:20))
+        guest.tap()
         let movements=app.buttons["budviva-tab-Movimientos"]
         XCTAssertTrue(movements.waitForExistence(timeout:15))
         movements.tap()
@@ -58,8 +60,10 @@ final class BudvivaUITests: XCTestCase {
     @MainActor
     func testSixTabsAreReachableAndCreateScreenshots() throws {
         let app = XCUIApplication()
-        app.launchArguments += ["--budviva-ui-test-session"]
         app.launch()
+        let guest = app.buttons["budviva-guest-entry"]
+        XCTAssertTrue(guest.waitForExistence(timeout:20))
+        guest.tap()
 
         let pages: [(tab: String, navigationTitle: String, fileName: String)] = [
             ("Inicio", "Budviva", "01-Inicio"),
