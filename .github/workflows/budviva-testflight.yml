@@ -1,0 +1,56 @@
+name: Budviva TestFlight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/budviva-testflight.yml']
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Firmar y subir a TestFlight
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: budviva-distribution
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Xcode y XcodeGen
+        run: |
+          set -euo pipefail
+          dev=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | grep -v -i beta | sort -V | tail -1)
+          test -d "$dev/Contents/Developer"
+          echo "DEVELOPER_DIR=$dev/Contents/Developer" >> "$GITHUB_ENV"
+          brew install xcodegen
+          echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 7))" >> "$GITHUB_ENV"
+      - name: Validar Release para iPhone
+        run: |
+          xcodebuild -version
+          bash ios-native/testflight.sh check
+      - name: Firmar y enviar a Apple
+        if: github.event_name == 'workflow_dispatch' && inputs.upload
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+            if [[ -z "${!name:-}" ]]; then echo "::error::Falta $name"; exit 1; fi
+          done
+          umask 077
+          export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH"
+          unset ASC_PRIVATE_KEY
+          bash ios-native/testflight.sh upload
