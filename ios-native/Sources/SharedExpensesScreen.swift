@@ -39,6 +39,29 @@ struct SharedExpensesScreen: View {
                 .buttonStyle(.borderedProminent)
                 .accessibilityHint("Abre el servicio de Compartidos dentro de una ventana segura de Safari")
 
+                NavigationLink {
+                    PremiumSharedAnalysisScreen()
+                } label: {
+                    HStack(spacing:12) {
+                        Image(systemName:"chart.bar.xaxis")
+                            .foregroundStyle(.teal)
+                        VStack(alignment:.leading,spacing:4) {
+                            Text("Análisis avanzado de Compartidos")
+                                .font(.subheadline.bold())
+                            Text("Comparativas por persona, evolución y balance · Premium")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName:"chevron.right").foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .frame(maxWidth:.infinity,alignment:.leading)
+                    .background(Color(.secondarySystemGroupedBackground),
+                                in:RoundedRectangle(cornerRadius:17))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("budviva-shared-premium-link")
+
                 GroupBox {
                     VStack(alignment: .leading, spacing: 12) {
                         Label("Requiere conexión a Internet", systemImage: "wifi")
