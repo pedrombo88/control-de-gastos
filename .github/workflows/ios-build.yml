@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -108,8 +108,8 @@ jobs:
           ')
           if [ -z "$DEVICE_ID" ]; then echo "Simulador iPhone no iniciado"; exit 1; fi
           xcrun simctl install "$DEVICE_ID" "$APP"
-          xcrun simctl terminate "$DEVICE_ID" com.example.budviva || true
-          xcrun simctl launch "$DEVICE_ID" com.example.budviva
+          xcrun simctl terminate "$DEVICE_ID" com.budviva.app || true
+          xcrun simctl launch "$DEVICE_ID" com.budviva.app
           sleep 4
           mkdir -p ios-native/capturas-simulador
           xcrun simctl io "$DEVICE_ID" screenshot ios-native/capturas-simulador/inicio-iphone.png
