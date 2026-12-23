@@ -25,7 +25,10 @@ plutil -replace CFBundleVersion -string "$build" "$plist"
 args=(-project ios-native/Budviva.xcodeproj -scheme Budviva -configuration Release -destination generic/platform=iOS -archivePath "$tmp/Budviva.xcarchive" TARGETED_DEVICE_FAMILY=1 ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon)
 if [[ "$mode" == upload ]]; then
   auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-  args+=("${auth[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic)
+  # Ephemeral runners have no persistent Apple Development private key.
+  # Sign locally for the archive, then use Apple distribution signing at export.
+  args+=(CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES
+         DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic)
 else
   args+=(CODE_SIGNING_ALLOWED=NO)
 fi
