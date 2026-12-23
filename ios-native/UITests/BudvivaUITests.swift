@@ -33,6 +33,24 @@ final class BudvivaUITests: XCTestCase {
 
 
     @MainActor
+    func testHomePremiumAccessOpensPlansAndBenefits() throws {
+        let app=XCUIApplication()
+        app.launch()
+        let guest=app.buttons["budviva-guest-entry"]
+        XCTAssertTrue(guest.waitForExistence(timeout:20))
+        guest.tap()
+
+        let premiumLink=app.buttons["budviva-home-premium"]
+        XCTAssertTrue(premiumLink.waitForExistence(timeout:15),
+                      "Inicio debe mostrar el acceso directo a Premium")
+        premiumLink.tap()
+        XCTAssertTrue(app.navigationBars["Premium"].waitForExistence(timeout:10),
+                      "El enlace de Inicio debe abrir la pantalla nativa de suscripciones")
+        XCTAssertTrue(app.staticTexts["Qué incluye Premium"].waitForExistence(timeout:10),
+                      "La pantalla Premium debe mantener las ventajas existentes")
+    }
+
+    @MainActor
     func testReceiptGalleryPickerIsAvailableAlongsideCameraAndFiles() throws {
         let app=XCUIApplication()
         app.launch()
