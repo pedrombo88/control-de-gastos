@@ -107,6 +107,7 @@ struct SharedPremiumExport: Decodable {
         var paid=[Int64](repeating:0,count:2)
         var owed=[Int64](repeating:0,count:2)
         var net=[Int64](repeating:0,count:2)
+        let currentIDs=Set(current.map(\.id))
         for expense in expenses {
             let payer=expense.payerId==members[0].id ? 0 : 1
             let partA=(expense.amountCents*Int64(expense.shareBasisPointsA)+5000)/10000
@@ -114,7 +115,7 @@ struct SharedPremiumExport: Decodable {
             net[payer]+=expense.amountCents
             net[0]-=partA
             net[1]-=partB
-            if current.contains(where:{$0.id==expense.id}) {
+            if currentIDs.contains(expense.id) {
                 paid[payer]+=expense.amountCents
                 owed[0]+=partA
                 owed[1]+=partB
