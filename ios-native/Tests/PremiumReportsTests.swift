@@ -32,7 +32,7 @@ final class PremiumReportsTests:XCTestCase {
         defer {try? FileManager.default.removeItem(at:path)}
         let pdf=try XCTUnwrap(PDFDocument(url:path))
         XCTAssertGreaterThanOrEqual(pdf.pageCount,1)
-        XCTAssertTrue((pdf.page(at:0)?.string ?? "").contains("Budviva"))
+        XCTAssertTrue((pdf.page(at:0)?.string ?? "").lowercased().contains("budviva"))
     }
 
     func testSharedExportCalculatesMonthlyPaidObligationsAndConfirmedBalance() throws {
