@@ -28,9 +28,10 @@ struct PremiumInsights {
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "yyyy-MM"
         let month = formatter.string(from: now)
+        formatter.dateFormat = "yyyy-MM-dd"
+        let today = formatter.string(from: now)
         let dayOfMonth = calendar.component(.day, from: now)
         let daysInMonth = calendar.range(of: .day, in: .month, for: now)?.count ?? 30
-        let today = FinanceFormat.date(now)
         let expenses = data.transactions.filter {
             $0.type == "expense" && $0.date.hasPrefix(month) && $0.date <= today
         }
