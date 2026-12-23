@@ -46,7 +46,7 @@ final class BudvivaUITests: XCTestCase {
         premiumLink.tap()
         XCTAssertTrue(app.navigationBars["Premium"].waitForExistence(timeout:10),
                       "El enlace de Inicio debe abrir la pantalla nativa de suscripciones")
-        XCTAssertTrue(app.staticTexts["Qué incluye Premium"].waitForExistence(timeout:10),
+        XCTAssertTrue(app.staticTexts["Historial comparativo de todos los meses"].waitForExistence(timeout:10),
                       "La pantalla Premium debe mantener las ventajas existentes")
     }
 
@@ -106,15 +106,23 @@ final class BudvivaUITests: XCTestCase {
             add(capture)
         }
 
-        // La eliminación de cuenta debe ser visible directamente desde Ajustes.
-        XCTAssertTrue(
-            app.buttons["budviva-delete-account"].waitForExistence(timeout:10),
-            "Debe existir el acceso nativo a eliminación de cuenta"
-        )
+        // El invitado solo puede borrar datos locales. No tiene cuenta que eliminar.
+        let login = app.buttons["Iniciar sesión o crear cuenta"]
+        for _ in 0..<4 {
+            if login.exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(login.exists, "Falta el acceso a la cuenta desde el modo invitado")
+        XCTAssertFalse(app.buttons["budviva-delete-account"].exists)
         // Los enlaces de privacidad y la acción de borrado deben estar accesibles
         // desde Ajustes; este test NO elimina ninguna información.
+        let privacy = app.descendants(matching: .any)["Control de mis datos y cuenta"]
+        for _ in 0..<5 {
+            if privacy.exists { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(
-            app.staticTexts["Control de mis datos y cuenta"].waitForExistence(timeout: 10),
+            privacy.exists,
             "No se encuentra el control de datos personales"
         )
         // SwiftUI Form materializa secciones de forma perezosa: el botón de
