@@ -20,3 +20,13 @@ jobs:
           node-version: '22'
       - name: Ejecutar controles de release
         run: npm run check
+      - name: Verificar sintaxis Swift antes de reservar un Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v swiftc >/dev/null 2>&1; then
+            swiftc -frontend -parse ios-native/Sources/*.swift ios-native/Tests/*.swift ios-native/UITests/*.swift
+            echo "Sintaxis Swift comprobada"
+          else
+            echo "::warning::Swift no está instalado; la compilación real se verificará en macOS"
+          fi
