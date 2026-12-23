@@ -194,7 +194,7 @@ enum BudvivaMonthlyReport {
             canvas.text("Los datos proceden del registro personal de este dispositivo. Las cifras no incluyen el servicio web Compartidos ni movimientos bancarios no importados. No constituye asesoramiento financiero.",
                         size:10,color:.darkGray)
         }
-        guard bytes.count>100,PDFDocument(data:bytes)?.pageCount ?? 0>0 else {
+        guard bytes.count > 100, (PDFDocument(data:bytes)?.pageCount ?? 0) > 0 else {
             throw CocoaError(.fileWriteUnknown)
         }
         let folder=FileManager.default.temporaryDirectory
@@ -226,7 +226,7 @@ struct PremiumMonthlyReportScreen: View {
                         do {
                             fileURL=try BudvivaMonthlyReport.generate(data:store.data,date:selectedDate)
                             error=nil
-                        } catch {fileURL=nil;error="No se ha podido generar el PDF: \(error.localizedDescription)"}
+                        } catch {fileURL=nil;self.error="No se ha podido generar el PDF: \(error.localizedDescription)"}
                     } label: {
                         Label("Generar informe PDF",systemImage:"doc.richtext")
                     }
