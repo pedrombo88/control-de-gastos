@@ -20,10 +20,11 @@ enum BudvivaMonthlyReport {
             formatter.locale=Locale(identifier:"en_US_POSIX")
             formatter.timeZone=TimeZone.current
             formatter.dateFormat="yyyy-MM"
-            month=formatter.string(from:date)
+            let selectedMonth=formatter.string(from:date)
+            month=selectedMonth
             let previous=Calendar.current.date(byAdding:.month,value:-1,to:date) ?? date
             let previousMonth=formatter.string(from:previous)
-            let rows=data.transactions.filter { $0.date.hasPrefix(month) }
+            let rows=data.transactions.filter { $0.date.hasPrefix(selectedMonth) }
             income=rows.filter{$0.type=="income"}.reduce(0){$0+$1.amount}
             expense=rows.filter{$0.type=="expense"}.reduce(0){$0+$1.amount}
             previousExpense=data.transactions.filter {
