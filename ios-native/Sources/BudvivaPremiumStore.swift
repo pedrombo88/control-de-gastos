@@ -12,6 +12,7 @@ final class BudvivaPremiumStore: ObservableObject {
 
     @Published private(set) var products: [Product] = []
     @Published private(set) var isPremium = false
+    @Published private(set) var activeProductID: String?
     @Published private(set) var isLoading = false
     @Published private(set) var isPurchasing = false
     @Published var message: String?
@@ -49,16 +50,22 @@ final class BudvivaPremiumStore: ObservableObject {
     }
 
     func refreshEntitlement() async {
-        var active = false
+        var currentID: String?
+        var latestExpiry = Date.distantPast
         let now = Date()
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
             guard Self.productIDs.contains(transaction.productID),
                   transaction.revocationDate == nil,
-                  transaction.expirationDate.map({ $0 > now }) ?? false else { continue }
-            active = true
+                  let expiry = transaction.expirationDate,
+                  expiry > now else { continue }
+            if expiry > latestExpiry {
+                latestExpiry = expiry
+                currentID = transaction.productID
+            }
         }
-        isPremium = active
+        activeProductID = currentID
+        isPremium = currentID != nil
     }
 
     func purchase(_ product: Product) async {
