@@ -6,7 +6,7 @@ import StoreKit
 struct BudvivaPremiumScreen: View {
     @EnvironmentObject private var premium: BudvivaPremiumStore
     @EnvironmentObject private var store: FinanceStore
-    @Environment(\.openURL) private var openURL
+    @State private var showManageSubscriptions = false
 
     private var totalCategories: [(name:String,amount:Int)] {
         let spent = store.data.transactions.filter { $0.type == "expense" }
@@ -42,6 +42,12 @@ struct BudvivaPremiumScreen: View {
                 if premium.isPremium {
                     Label("Tu suscripción se ha verificado con App Store.",systemImage:"checkmark.seal.fill")
                         .foregroundStyle(.green)
+                    Text(premium.activeProductID == BudvivaPremiumStore.monthlyID
+                         ? "Plan mensual activo · Puedes pasarte al anual en cualquier momento."
+                         : premium.activeProductID == BudvivaPremiumStore.yearlyID
+                         ? "Plan anual activo · Puedes volver al mensual desde Apple."
+                         : "Gestiona o cambia tu plan desde Apple.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
 
@@ -54,6 +60,65 @@ struct BudvivaPremiumScreen: View {
             }
 
             if premium.isPremium {
+                Section("Cambiar de plan") {
+                    Text("Los planes mensual y anual incluyen las mismas funciones. Solo cambia el periodo y el precio de renovación.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if premium.isLoading {
+                        ProgressView("Consultando App Store…")
+                    }
+                    ForEach(premium.products,id:\.id) { product in
+                        VStack(alignment:.leading,spacing:8) {
+                            HStack {
+                                Text(product.id == BudvivaPremiumStore.yearlyID ? "Premium anual" : "Premium mensual").bold()
+                                Spacer()
+                                Text(product.displayPrice).bold()
+                            }
+                            if premium.activeProductID == product.id {
+                                Label("Plan activo",systemImage:"checkmark.circle.fill")
+                                    .foregroundStyle(.green)
+                                    .font(.subheadline)
+                            } else {
+                                Button(product.id == BudvivaPremiumStore.yearlyID
+                                       ? "Cambiar a Premium anual"
+                                       : "Cambiar a Premium mensual") {
+                                    showManageSubscriptions = true
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .accessibilityIdentifier(product.id == BudvivaPremiumStore.yearlyID
+                                                          ? "budviva-change-to-yearly"
+                                                          : "budviva-change-to-monthly")
+                            }
+                        }.padding(.vertical,4)
+                    }
+                    if premium.products.isEmpty && !premium.isLoading {
+                        Button("Consultar planes en Apple") { showManageSubscriptions = true }
+                        Button("Actualizar precios") { Task { await premium.reload() } }
+                    }
+                    Text("Apple gestiona el cambio de modalidad y te indica cuándo se aplicará. No necesitas contratar ambas suscripciones.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Section("Comparativa entre meses") {
+                    if historicalMonths.count < 2 {
+                        Text("Necesitas movimientos de al menos dos meses para comparar.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(0..<(historicalMonths.count-1),id:\.self) { i in
+                            let month = historicalMonths[i]
+                            let previous = historicalMonths[i+1]
+                            let expenseDifference = month.expense - previous.expense
+                            VStack(alignment:.leading,spacing:5) {
+                                Text("\(month.key) frente a \(previous.key)").font(.headline)
+                                HStack {
+                                    Text("Variación de gastos")
+                                    Spacer()
+                                    Text("\(expenseDifference > 0 ? "+" : "")\(FinanceFormat.money(expenseDifference))")
+                                        .foregroundStyle(expenseDifference > 0 ? .red : .green)
+                                        .bold()
+                                }.font(.subheadline)
+                            }.padding(.vertical,3)
+                        }
+                    }
+                }
                 Section("Evolución mensual") {
                     if historicalMonths.isEmpty {
                         Text("Añade movimientos para obtener estadísticas históricas.")
@@ -123,9 +188,8 @@ struct BudvivaPremiumScreen: View {
             Section("Gestionar suscripción") {
                 Button("Restaurar compras") { Task { await premium.restore() } }
                     .disabled(premium.isLoading || premium.isPurchasing)
-                Button("Gestionar o cancelar en Apple") {
-                    guard let url=URL(string:"https://apps.apple.com/account/subscriptions") else { return }
-                    openURL(url)
+                Button("Cambiar, gestionar o cancelar en Apple") {
+                    showManageSubscriptions = true
                 }
                 Text("La suscripción se renueva automáticamente según el periodo elegido. El precio y las condiciones finales aparecen en la confirmación de App Store. Puedes cancelarla desde las suscripciones de tu cuenta de Apple.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -134,6 +198,10 @@ struct BudvivaPremiumScreen: View {
             }
         }
         .navigationTitle("Premium")
+        .manageSubscriptionsSheet(isPresented:$showManageSubscriptions)
+        .onChange(of:showManageSubscriptions) { _, visible in
+            if !visible { Task { await premium.refreshEntitlement() } }
+        }
         .task { await premium.refreshEntitlement() }
         .alert("Budviva Premium",isPresented:Binding(
             get:{premium.message != nil},
