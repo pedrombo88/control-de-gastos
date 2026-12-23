@@ -20,7 +20,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && inputs.upload && 'budviva-distribution' || 'budviva-validation' }}
+  group: ${{ ((github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[testflight-upload]'))) && 'budviva-distribution' || 'budviva-validation' }}
   cancel-in-progress: false
 jobs:
   release:
@@ -44,7 +44,7 @@ jobs:
           xcodebuild -version
           bash ios-native/testflight.sh check
       - name: Firmar y enviar a Apple
-        if: github.event_name == 'workflow_dispatch' && inputs.upload
+        if: (github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[testflight-upload]'))
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
