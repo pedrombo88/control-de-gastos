@@ -22,7 +22,7 @@ cp "$plist" "$tmp/original.plist"
 trap 'cp "$tmp/original.plist" "$plist"; rm -rf "$tmp"' EXIT
 plutil -replace CFBundleShortVersionString -string 1.0 "$plist"
 plutil -replace CFBundleVersion -string "$build" "$plist"
-args=(-project ios-native/Budviva.xcodeproj -scheme Budviva -configuration Release -destination generic/platform=iOS -archivePath "$tmp/Budviva.xcarchive" ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon)
+args=(-project ios-native/Budviva.xcodeproj -scheme Budviva -configuration Release -destination generic/platform=iOS -archivePath "$tmp/Budviva.xcarchive" TARGETED_DEVICE_FAMILY=1 ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon)
 if [[ "$mode" == upload ]]; then
   auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
   args+=("${auth[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic)
@@ -34,6 +34,14 @@ app="$tmp/Budviva.xcarchive/Products/Applications/Budviva.app"
 for pair in "CFBundleIdentifier com.budviva.app" "CFBundleShortVersionString 1.0" "CFBundleVersion $build"; do
   test "$(plutil -extract "${pair%% *}" raw -o - "$app/Info.plist")" = "${pair#* }"
 done
+python3 - "$app/Info.plist" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], 'rb') as fp:
+    family = plistlib.load(fp).get('UIDeviceFamily')
+if family != [1]:
+    sys.exit(f"::error::Expected iPhone only [1], got {family}")
+print("UIDeviceFamily verified: iPhone only [1]")
+PY
 test -s "$app/Assets.car"
 xcrun lipo "$app/Budviva" -verify_arch arm64
 if [[ "$mode" == check ]]; then echo "Release 1.0 ($build) checked without signing"; exit 0; fi
