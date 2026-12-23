@@ -54,6 +54,8 @@ struct BudvivaPremiumScreen: View {
             }
 
             Section("Qué incluye Premium") {
+                Label("Informe financiero mensual descargable en PDF",systemImage:"doc.richtext")
+                Label("Análisis por participantes de Compartidos",systemImage:"person.2.chart.bar")
                 Label("Radar de ahorro: oportunidades y gastos prescindibles",systemImage:"sparkles")
                 Label("Previsión de gasto y alertas avanzadas de presupuesto",systemImage:"chart.line.uptrend.xyaxis")
                 Label("Control de costes recurrentes",systemImage:"arrow.triangle.2.circlepath")
@@ -65,6 +67,22 @@ struct BudvivaPremiumScreen: View {
             }
 
             if premium.isPremium {
+                Section("Tus herramientas Premium") {
+                    NavigationLink {
+                        PremiumMonthlyReportScreen()
+                    } label: {
+                        Label("Informe mensual en PDF",systemImage:"doc.richtext")
+                            .font(.subheadline.bold())
+                    }
+                    .accessibilityIdentifier("budviva-premium-monthly-pdf")
+                    NavigationLink {
+                        PremiumSharedAnalysisScreen()
+                    } label: {
+                        Label("Análisis avanzado de Compartidos",systemImage:"person.2")
+                            .font(.subheadline.bold())
+                    }
+                    .accessibilityIdentifier("budviva-premium-shared-analysis")
+                }
                 Section("Radar de ahorro · este mes") {
                     HStack {
                         Label("Gastos registrados",systemImage:"eurosign.circle")
