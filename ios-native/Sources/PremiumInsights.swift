@@ -49,7 +49,10 @@ struct PremiumInsights {
             ? Int((Double(spent) * Double(daysInMonth) / Double(dayOfMonth)).rounded())
             : nil
 
-        let costs = data.recurring.filter { ($0.active != false) && $0.type == "expense" }
+        let costs = data.recurring.filter {
+            $0.active != false && $0.type == "expense" && $0.start <= today
+                && ($0.from == nil || $0.from! <= today)
+        }
             .reduce(0.0) { running, rule in
                 let monthlyFactor: Double
                 switch rule.frequency {
