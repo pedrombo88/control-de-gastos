@@ -8,6 +8,8 @@ struct BudvivaPremiumScreen: View {
     @EnvironmentObject private var store: FinanceStore
     @State private var showManageSubscriptions = false
 
+    private var insights: PremiumInsights { PremiumInsights.calculate(data:store.data) }
+
     private var totalCategories: [(name:String,amount:Int)] {
         let spent = store.data.transactions.filter { $0.type == "expense" }
         return Dictionary(grouping:spent, by: { $0.category })
@@ -52,6 +54,9 @@ struct BudvivaPremiumScreen: View {
             }
 
             Section("Qué incluye Premium") {
+                Label("Radar de ahorro: oportunidades y gastos prescindibles",systemImage:"sparkles")
+                Label("Previsión de gasto y alertas avanzadas de presupuesto",systemImage:"chart.line.uptrend.xyaxis")
+                Label("Control de costes recurrentes",systemImage:"arrow.triangle.2.circlepath")
                 Label("Historial comparativo de todos los meses",systemImage:"calendar")
                 Label("Clasificación histórica de gastos por categorías",systemImage:"chart.bar.xaxis")
                 Label("Evolución de ingresos, gastos y balance",systemImage:"chart.line.uptrend.xyaxis")
@@ -60,6 +65,70 @@ struct BudvivaPremiumScreen: View {
             }
 
             if premium.isPremium {
+                Section("Radar de ahorro · este mes") {
+                    HStack {
+                        Label("Gastos registrados",systemImage:"eurosign.circle")
+                        Spacer()
+                        Text(FinanceFormat.money(insights.currentExpenses)).bold()
+                    }
+                    if let forecast = insights.forecastMonthExpenses {
+                        VStack(alignment:.leading,spacing:4) {
+                            Label("Previsión de cierre del mes",systemImage:"chart.line.uptrend.xyaxis")
+                                .font(.subheadline.bold())
+                            Text(FinanceFormat.money(forecast))
+                                .font(.title2.bold())
+                            Text("Estimación lineal según el ritmo de gasto registrado hasta hoy. No incluye gastos futuros desconocidos.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text("La previsión del mes se mostrará a partir del día 7, si has registrado gastos.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    VStack(alignment:.leading,spacing:5) {
+                        Label("Productos prescindibles identificados",systemImage:"cart")
+                            .font(.subheadline.bold())
+                        Text(FinanceFormat.money(insights.discretionaryItems))
+                            .font(.title2.bold())
+                        Text("Suma de productos que has marcado «No necesario» en los tickets del mes. Es gasto revisable, no un ahorro garantizado.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        if insights.unclassifiedItems > 0 {
+                            Text("\(insights.unclassifiedItems) productos pendientes de clasificar en tus tickets.")
+                                .font(.footnote).foregroundStyle(.orange)
+                        } else if insights.classifiedItems == 0 {
+                            Text("Clasifica los productos al importar tickets para descubrir oportunidades concretas.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    if insights.estimatedMonthlyRecurring > 0 {
+                        VStack(alignment:.leading,spacing:4) {
+                            Label("Pagos recurrentes previstos",systemImage:"calendar.badge.clock")
+                                .font(.subheadline.bold())
+                            Text("\(FinanceFormat.money(insights.estimatedMonthlyRecurring)) al mes")
+                                .font(.title3.bold())
+                            Text("Estimación a partir de las reglas recurrentes activas. No son cargos bancarios confirmados.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section("Alertas Premium · presupuestos") {
+                    if insights.budgetRisks.isEmpty {
+                        Text("No se proyectan excesos con los datos actuales. Revisa que tus presupuestos y movimientos estén actualizados.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        ForEach(insights.budgetRisks.prefix(5)) { risk in
+                            VStack(alignment:.leading,spacing:5) {
+                                Label(FinanceCategory.title(risk.category),systemImage:"exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange).font(.subheadline.bold())
+                                Text("Presupuesto: \(FinanceFormat.money(risk.limit)) · Gastado: \(FinanceFormat.money(risk.actual))")
+                                    .font(.caption)
+                                Text("Posible cierre: \(FinanceFormat.money(risk.projected))")
+                                    .font(.subheadline.bold())
+                            }.padding(.vertical,4)
+                        }
+                        Text("Avisos basados en proyección lineal; cambiarán al añadir movimientos.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
                 Section("Cambiar de plan") {
                     Text("Los planes mensual y anual incluyen las mismas funciones. Solo cambia el periodo y el precio de renovación.")
                         .font(.footnote).foregroundStyle(.secondary)
