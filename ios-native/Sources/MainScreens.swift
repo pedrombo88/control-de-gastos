@@ -4,6 +4,7 @@ import QuickLook
 
 struct HomeScreen: View {
     @EnvironmentObject var store: FinanceStore
+    @EnvironmentObject private var premium: BudvivaPremiumStore
     @Binding var selected: Int
     @State private var adding = false
     private var palette:BudvivaPalette { BudvivaPalette(store.theme) }
@@ -42,6 +43,41 @@ struct HomeScreen: View {
                     .buttonStyle(.plain).foregroundStyle(palette.accent)
                     .background(palette.surface,in:RoundedRectangle(cornerRadius:17))
                 }
+                NavigationLink {
+                    BudvivaPremiumScreen()
+                } label: {
+                    HStack(spacing:14) {
+                        Image(systemName:premium.isPremium ? "checkmark.seal.fill" : "crown.fill")
+                            .font(.system(size:23,weight:.semibold))
+                            .foregroundStyle(palette.accent)
+                            .frame(width:48,height:48)
+                            .background(palette.soft,in:RoundedRectangle(cornerRadius:15))
+                            .accessibilityHidden(true)
+                        VStack(alignment:.leading,spacing:4) {
+                            Text(premium.isPremium ? "Tu Budviva Premium" : "Descubre Budviva Premium")
+                                .font(.subheadline.bold())
+                                .foregroundStyle(.primary)
+                            Text(premium.isPremium
+                                 ? "Consulta tus ventajas y gestiona tu suscripción"
+                                 : "Planes mensual y anual · Estadísticas avanzadas")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal:false,vertical:true)
+                        }
+                        Spacer(minLength:4)
+                        Image(systemName:"chevron.right")
+                            .font(.caption.bold())
+                            .foregroundStyle(palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth:.infinity,alignment:.leading)
+                    .background(palette.surface,in:RoundedRectangle(cornerRadius:18))
+                    .overlay(RoundedRectangle(cornerRadius:18)
+                        .strokeBorder(palette.accent.opacity(0.13),lineWidth:1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("budviva-home-premium")
                 let warnings = FinanceCategory.expense.filter { id,_ in
                     guard let budget=store.data.budgets[id],budget>0 else { return false }
                     return (store.current.filter { $0.type=="expense" && $0.category==id }.reduce(0) {$0+$1.amount}) * 100 / budget >= store.data.budgetAlerts.threshold
