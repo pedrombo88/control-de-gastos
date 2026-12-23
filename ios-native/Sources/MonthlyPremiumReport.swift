@@ -85,7 +85,7 @@ enum BudvivaMonthlyReport {
         }
 
         func text(_ message:String,size:CGFloat=11,bold:Bool=false,
-                  color:UIColor=.black,spacing:CGFloat=7) {
+                  color:UIColor = .black,spacing:CGFloat=7) {
             let font=bold ? UIFont.boldSystemFont(ofSize:size) : UIFont.systemFont(ofSize:size)
             let attrs:[NSAttributedString.Key:Any]=[
                 .font:font,.foregroundColor:color
