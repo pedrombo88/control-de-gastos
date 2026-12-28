@@ -20,6 +20,7 @@ struct RootView: View {
     @EnvironmentObject var store: FinanceStore
     @EnvironmentObject var auth: BudvivaAuth
     @StateObject private var guestStore = FinanceStore(storageFolderName:"BudvivaGuest")
+    @StateObject private var demoStore = FinanceStore(storageFolderName:"BudvivaDemo")
     @State private var selected = 0
     @State private var checkedUserID: String?
     @State private var localAccessAllowed = false
@@ -47,6 +48,8 @@ struct RootView: View {
                     .environmentObject(guestStore)
             } else if auth.session == nil {
                 BudvivaLoginScreen()
+            } else if auth.session?.demoProfile == true {
+                authenticated.environmentObject(demoStore)
             } else if checkedUserID != auth.session?.userID {
                 ProgressView("Protegiendo los datos del iPhone…")
                     .frame(maxWidth:.infinity,maxHeight:.infinity)
@@ -58,6 +61,11 @@ struct RootView: View {
         }
         .task(id:auth.session?.userID) {
             checkedUserID=nil
+            selected = 0
+            if auth.session?.demoProfile == true {
+                demoStore.prepareDemoIfNeeded()
+                return
+            }
             guard let uid=auth.session?.userID else {return}
             localAccessAllowed=BudvivaLocalAccountGuard.checkOrBind(uid)
             checkedUserID=uid
@@ -73,7 +81,7 @@ struct RootView: View {
         }
     }
 
-    private var currentStore: FinanceStore { auth.guestMode ? guestStore : store }
+    private var currentStore: FinanceStore { auth.guestMode ? guestStore : (auth.session?.demoProfile == true ? demoStore : store) }
 
     /// Barra propia de seis elementos: TabView mostraría «Más» y ocultaría Compartidos.
     private var authenticated: some View {
