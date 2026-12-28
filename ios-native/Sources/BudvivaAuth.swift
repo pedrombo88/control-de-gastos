@@ -2,8 +2,7 @@ import SwiftUI
 import Foundation
 import Security
 
-/// Autenticación real de Budviva mediante los códigos OTP del proyecto Supabase de Compartidos.
-/// Solo guarda los tokens en el llavero del iPhone; no utiliza contraseñas ni claves privadas.
+/// Supabase Auth por código o contraseña. Solo se conserva la sesión en el llavero.
 enum BudvivaAuthAPI {
     static let base = URL(string:"https://bsvtttcuqamjifnpuzlj.supabase.co/auth/v1")!
     static let publicKey = "sb_publishable_vuz1EmFnMWS9PgMQVXEBjw_3F-6G1gr"
@@ -15,6 +14,7 @@ struct BudvivaSession: Codable {
     var accessToken: String
     var refreshToken: String
     var expiresAt: Date
+    var demoProfile: Bool? = nil
 }
 
 private enum BudvivaSessionKeychain {
@@ -133,7 +133,8 @@ final class BudvivaAuth: ObservableObject {
         let expires=(json["expires_in"] as? NSNumber)?.doubleValue ?? 3600
         return BudvivaSession(userID:uid,email:user["email"] as? String ?? fallbackEmail,
                               accessToken:access,refreshToken:refresh,
-                              expiresAt:Date().addingTimeInterval(max(60,expires)))
+                              expiresAt:Date().addingTimeInterval(max(60,expires)),
+                              demoProfile:(user["app_metadata"] as? [String:Any])?["bv_demo"] as? String == "review")
     }
 
     private func restore() async {
@@ -152,7 +153,33 @@ final class BudvivaAuth: ObservableObject {
         }
     }
 
+    func signIn(email: String, password: String) async {
+        let address = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !busy, pendingEmail == nil, !guestMode, session == nil else { return }
+        guard address.contains("@"), !password.isEmpty else {
+            error = "Escribe el correo y la contraseña."
+            return
+        }
+        busy = true
+        error = nil
+        defer { busy = false }
+        do {
+            let response = try await perform("token?grant_type=password",
+                                             body: ["email": address, "password": password])
+            let active = try session(from: response, fallbackEmail: address)
+            guard active.email.lowercased() == address, !active.userID.isEmpty,
+                  !active.accessToken.isEmpty, !active.refreshToken.isEmpty else {
+                throw AuthFailure.message("Sesión incompleta.")
+            }
+            BudvivaSessionKeychain.save(active)
+            session = active
+        } catch {
+            self.error = "No se pudo iniciar sesión. Revisa el correo, la contraseña y la conexión."
+        }
+    }
+
     func sendCode(email:String,createUser:Bool) async -> Bool {
+        guard !busy else { return false }
         let normalized=email.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()
         guard normalized.contains("@"),normalized.split(separator:"@").count==2,normalized.contains(".") else {
             error="Introduce una dirección de correo válida."
@@ -231,6 +258,8 @@ struct BudvivaLoginScreen: View {
     @EnvironmentObject private var auth: BudvivaAuth
     @State private var email = ""
     @State private var code = ""
+    @State private var password = ""
+    @State private var usePassword = false
     @State private var createUser = false
     @State private var showingPrivacyPolicy = false
 
@@ -255,6 +284,11 @@ struct BudvivaLoginScreen: View {
                             Text("Crear cuenta").tag(true)
                         }
                         .pickerStyle(.segmented)
+                        .onChange(of: createUser) { _, _ in
+                            usePassword = false
+                            password = ""
+                            auth.error = nil
+                        }
                         Text(createUser ? "Crea tu cuenta" : "Bienvenido de nuevo")
                             .font(.title3.bold())
                         TextField("Correo electrónico",text:$email)
@@ -265,14 +299,36 @@ struct BudvivaLoginScreen: View {
                             .padding(14)
                             .background(Color(.secondarySystemBackground),in:RoundedRectangle(cornerRadius:13))
                             .accessibilityIdentifier("budviva-login-email")
-                        Button {
-                            Task { _=await auth.sendCode(email:email,createUser:createUser) }
-                        } label: {
-                            Text("Enviar código de acceso").frame(maxWidth:.infinity,minHeight:48)
+                        if usePassword && !createUser {
+                            SecureField("Contraseña", text: $password)
+                                .textContentType(.password)
+                                .textFieldStyle(.roundedBorder)
+                                .accessibilityIdentifier("budviva-password")
+                            Button("Entrar con contraseña") {
+                                let secret = password
+                                password = ""
+                                Task { await auth.signIn(email: email, password: secret) }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(password.isEmpty || email.isEmpty)
+                        } else {
+                            Button {
+                                Task { _=await auth.sendCode(email:email,createUser:createUser) }
+                            } label: {
+                                Text("Enviar código de acceso").frame(maxWidth:.infinity,minHeight:48)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(auth.busy)
+                            .accessibilityIdentifier("budviva-send-otp")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(auth.busy)
-                        .accessibilityIdentifier("budviva-send-otp")
+                        if !createUser {
+                            Button(usePassword ? "Usar código por correo" : "Ya tengo una contraseña de acceso") {
+                                password = ""
+                                auth.error = nil
+                                usePassword.toggle()
+                            }
+                            .font(.subheadline)
+                        }
                         Button("Continuar sin cuenta") {
                             auth.enterGuestMode()
                         }
@@ -327,6 +383,7 @@ struct BudvivaLoginScreen: View {
             .frame(maxWidth:.infinity)
         }
         .background(Color(red:0.95,green:0.97,blue:0.99).ignoresSafeArea())
+        .disabled(auth.busy)
         .sheet(isPresented:$showingPrivacyPolicy) {
             NavigationStack { BudvivaPrivacyScreen() }
         }
