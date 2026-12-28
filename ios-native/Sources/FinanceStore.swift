@@ -213,8 +213,8 @@ final class FinanceStore: ObservableObject {
     }
 
     init(storageFolderName: String = "Budviva") {
-        self.storageFolderName = storageFolderName == "BudvivaGuest" ? "BudvivaGuest" : "Budviva"
-        theme = UserDefaults.standard.string(forKey: storageFolderName == "BudvivaGuest" ? "budviva-guest-theme" : "budviva-theme") ?? "oceano"
+        self.storageFolderName = ["BudvivaGuest", "BudvivaDemo"].contains(storageFolderName) ? storageFolderName : "Budviva"
+        theme = UserDefaults.standard.string(forKey: storageFolderName == "BudvivaDemo" ? "budviva-demo-theme" : (storageFolderName == "BudvivaGuest" ? "budviva-guest-theme" : "budviva-theme")) ?? "oceano"
         prepareSecurity()
         do {
             if FileManager.default.fileExists(atPath: dataURL.path) {
@@ -233,6 +233,29 @@ final class FinanceStore: ObservableObject {
     var income: Int { current.filter { $0.type == "income" }.reduce(0) { $0 + $1.amount } }
     var expense: Int { current.filter { $0.type == "expense" }.reduce(0) { $0 + $1.amount } }
     var balance: Int { income - expense }
+
+    func prepareDemoIfNeeded() {
+        guard storageFolderName == "BudvivaDemo", !isCorrupt,
+              !FileManager.default.fileExists(atPath: dataURL.path) else { return }
+        do {
+                let today = FinanceFormat.date()
+                let due = Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date()
+                data.transactions = [
+                    Movement(type:"income", amount:218500, date:today, title:"Nómina", category:"nomina"),
+                    Movement(type:"expense", amount:74500, date:today, title:"Alquiler", category:"hogar"),
+                    Movement(type:"expense", amount:3840, date:today, title:"Mercado del barrio", category:"alimentacion"),
+                    Movement(type:"expense", amount:2500, date:today, title:"Abono de transporte", category:"transporte"),
+                    Movement(type:"expense", amount:1650, date:today, title:"Entradas de cine", category:"ocio")
+                ]
+                data.budgets = ["alimentacion":32000, "ocio":12000, "transporte":8000]
+                data.savingsGoals = [SavingsGoal(title:"Viaje de verano", target:120000,
+                    dueDate:FinanceFormat.date(due), createdAt:today,
+                    contributions:[GoalContribution(amount:45000, date:today, note:"Ahorro inicial")])]
+                try persist()
+        } catch {
+            errorMessage = "No se pudieron guardar los ejemplos."
+        }
+    }
 
     private func persist() throws {
         if isCorrupt { throw LocalFinanceError.corrupted }
@@ -560,7 +583,7 @@ final class FinanceStore: ObservableObject {
             throw error
         }
     }
-    func setTheme(_ id: String) { theme=id;UserDefaults.standard.set(id, forKey:storageFolderName == "BudvivaGuest" ? "budviva-guest-theme" : "budviva-theme") }
+    func setTheme(_ id: String) { theme=id;UserDefaults.standard.set(id, forKey:storageFolderName == "BudvivaDemo" ? "budviva-demo-theme" : (storageFolderName == "BudvivaGuest" ? "budviva-guest-theme" : "budviva-theme")) }
 }
 
 struct BackupFile: FileDocument {
