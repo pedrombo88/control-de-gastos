@@ -1,0 +1,46 @@
+name: Budviva TestFlight status
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/budviva-testflight-status.yml']
+permissions: {}
+jobs:
+  status:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read build 21 status from Apple
+        env:
+          KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        shell: bash
+        run: |
+          node <<'JS'
+          const crypto = require('node:crypto')
+          const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url')
+          const {KEY, KID, ISS} = process.env
+          const now = Math.floor(Date.now()/1000)
+          const header = encode({alg:'ES256',kid:KID,typ:'JWT'})
+          const payload = encode({iss:ISS,iat:now-5,exp:now+180,aud:'appstoreconnect-v1'})
+          const data = header+'.'+payload
+          const sig = crypto.sign('sha256',Buffer.from(data),{key:KEY,dsaEncoding:'ieee-p1363'}).toString('base64url')
+          async function get(path) {
+            const res = await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{redirect:'error',headers:{Authorization:'Bearer '+data+'.'+sig}})
+            if(!res.ok) throw Error('Apple HTTP '+res.status)
+            return (await res.json()).data
+          }
+          async function main(){
+            const builds = await get('builds?filter[app]=6844203347&filter[version]=21&filter[preReleaseVersion.version]=1.0')
+            if(builds.length!==1) throw Error('Matching build count: '+builds.length)
+            const b=builds[0]
+            console.log('PROCESSING',b.attributes.processingState,'EXPIRED',b.attributes.expired)
+            const detail=await get('builds/'+encodeURIComponent(b.id)+'/buildBetaDetail')
+            console.log('INTERNAL',detail.attributes.internalBuildState)
+            const groups=await get('builds/'+encodeURIComponent(b.id)+'/betaGroups')
+            console.log('INTERNAL_GROUPS',groups.filter(g=>g.attributes.isInternalGroup).length)
+          }
+          main().catch(e=>{console.error(/^Apple HTTP |^Matching build count/.test(e.message)?e.message:'Status unavailable');process.exitCode=1})
+          JS
